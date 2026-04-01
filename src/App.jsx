@@ -127,13 +127,20 @@ export default function App() {
 
   const hasResults = calc !== null && !errorQs && !maxQs
 
-  // Find the worst component to focus on
+  // Find the worst component to focus on (kept for backward compat with isFocus highlight)
   const focusComponent = useMemo(() => {
     const answered = COMPONENTS.filter((c) => compScores[c.id] !== null)
     if (answered.length === 0) return null
     return answered.sort(
       (a, b) => COMPONENT_PRIORITY[compScores[a.id]] - COMPONENT_PRIORITY[compScores[b.id]]
     )[0]
+  }, [compScores])
+
+  // All components needing improvement, sorted by priority
+  const focusComponents = useMemo(() => {
+    return COMPONENTS
+      .filter(c => compScores[c.id] === "ameliorer" || compScores[c.id] === "moyen")
+      .sort((a, b) => COMPONENT_PRIORITY[compScores[a.id]] - COMPONENT_PRIORITY[compScores[b.id]])
   }, [compScores])
 
   const setComp = (id, val) => setCompScores((prev) => ({ ...prev, [id]: val }))
@@ -362,16 +369,16 @@ export default function App() {
                     })}
                   </div>
 
-                  {focusComponent && compScores[focusComponent.id] && (
-                    <div className="focus-advice">
-                      <strong>Focus : {focusComponent.emoji} {focusComponent.label}</strong>
+                  {focusComponents.length > 0 && focusComponents.map((comp, i) => (
+                    <div key={comp.id} className="focus-advice">
+                      <strong>#{i + 1} — {comp.emoji} {comp.label}</strong>
                       <p>
-                        {focusComponent.id === "annonce" && "Retravaille tes titres et descriptions pour coller davantage aux mots-clés ciblés."}
-                        {focusComponent.id === "page" && "Améliore la correspondance entre ta page de destination et tes annonces (message match, vitesse, pertinence)."}
-                        {focusComponent.id === "ctr" && "Optimise tes titres d'annonces pour augmenter le taux de clic — teste différentes accroches."}
+                        {comp.id === "annonce" && "Retravaille tes titres et descriptions pour coller davantage aux mots-clés ciblés."}
+                        {comp.id === "page" && "Améliore la correspondance entre ta page de destination et tes annonces (message match, vitesse, pertinence)."}
+                        {comp.id === "ctr" && "Optimise tes titres d'annonces pour augmenter le taux de clic — teste différentes accroches."}
                       </p>
                     </div>
-                  )}
+                  ))}
                 </div>
 
                 {/* CTA */}
